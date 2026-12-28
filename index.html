@@ -129,11 +129,11 @@
     <aside class="sidebar panel canva-sidebar" aria-label="排序法選擇與規則">
      <h2 class="section-label"><i data-lucide="layers-3"></i>選擇排序法</h2>
      <div class="method-list canva-list" id="method-list">
-      <button type="button" class="method active canva-button" data-method="insertion" aria-pressed="true"><span class="method-icon">01</span><span><strong>插入排序</strong><small>像整理手上的撲克牌</small></span></button> <button type="button" class="method canva-button" data-method="selection" aria-pressed="false"><span class="method-icon">02</span><span><strong>選擇排序</strong><small>每回合找出最小的數</small></span></button> <button type="button" class="method canva-button" data-method="bubble" aria-pressed="false"><span class="method-icon">03</span><span><strong>氣泡排序</strong><small>較大的數慢慢往右移</small></span></button>
+      <button type="button" class="method active canva-button" data-method="selection" aria-pressed="true"><span class="method-icon">01</span><span><strong>選擇排序</strong><small>每回合找出最小的數</small></span></button> <button type="button" class="method canva-button" data-method="insertion" aria-pressed="false"><span class="method-icon">02</span><span><strong>插入排序</strong><small>像整理手上的撲克牌</small></span></button> <button type="button" class="method canva-button" data-method="bubble" aria-pressed="false"><span class="method-icon">03</span><span><strong>氣泡排序</strong><small>較大的數慢慢往右移</small></span></button>
      </div>
      <div class="rule-box canva-card">
       <h3>📖 簡單規則</h3>
-      <p id="rule-text">從左到右拿起一張卡，與左邊的卡比較；如果它比較小，就往左交換，直到找到正確位置。</p>
+      <p id="rule-text">只需要重複執行兩個步驟：找最小值：從「未排序好的數字」中找到最小值。丟到左邊：把最小值放到「未排序好的數字」最左邊，並標示成已排序好。</p>
      </div>
      <div class="hint canva-text">
       <i data-lucide="lightbulb"></i><span>黃色是正在比較的卡；紫色是準備交換的卡；綠色表示位置已確定。</span>
@@ -191,7 +191,7 @@
     };
     const names={insertion:"插入排序",selection:"選擇排序",bubble:"氣泡排序"};
     const $=id=>document.getElementById(id);
-    let method="insertion",values=[8,3,6,1,9,4],actions=[],pos=0,sorted=new Set(),correct=0,attempts=0,running=false,timer=null,message="",error=false;
+    let method="selection",values=[8,3,6,1,9,4],actions=[],pos=0,sorted=new Set(),correct=0,attempts=0,running=false,timer=null,message="",error=false;
     function makeActions(source,type){
       const a=[...source],out=[],n=a.length;
       if(type==="bubble"){
