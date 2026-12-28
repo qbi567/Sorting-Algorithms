@@ -122,8 +122,7 @@
      <p class="subtitle canva-text">看懂每一次比較，親手把數字排好隊！</p>
     </div>
     <div class="header-right">
-     <img id="qbi-channel-logo" class="channel-logo canva-image" src="Qbi教學頻道Logo_小狐狸.png" alt="Logo" loading="lazy">
-     <!--src="_assets/MAHd2b8VTSs/1?w=800" alt="Qbi 教學頻道 Logo，淺藍文字與貓咪圖示"-->
+     <img id="qbi-channel-logo" class="channel-logo canva-image" src="_assets/MAHd2b8VTSs/1?w=800" alt="Qbi 教學頻道 Logo，淺藍文字與貓咪圖示" loading="lazy">
     </div>
    </header>
    <div class="layout">
@@ -187,7 +186,7 @@
   <script>
     const rules={
       insertion:"從左到右拿起一張卡，與左邊的卡比較；如果它比較小，就往左交換，直到找到正確位置。",
-      selection:"每回合從還沒排好的卡中找出最小值，再把它和本回合最左邊的卡交換。",
+      selection:"只需要重複執行兩個步驟：找最小值：從「未排序好的數字」中找到最小值。丟到左邊：把最小值放到「未排序好的數字」最左邊，並標示成已排序好。",
       bubble:"比較相鄰的兩張卡；若左邊比較大，就交換。每回合會把最大的數推到右邊。"
     };
     const names={insertion:"插入排序",selection:"選擇排序",bubble:"氣泡排序"};
@@ -198,7 +197,15 @@
       if(type==="bubble"){
         for(let end=n-1;end>0;end--){for(let j=0;j<end;j++){out.push({type:"compare",i:j,j:j+1,context:"比較相鄰的兩張卡"});if(a[j]>a[j+1]){out.push({type:"swap",i:j,j:j+1});[a[j],a[j+1]]=[a[j+1],a[j]]}}out.push({type:"mark",i:end})}out.push({type:"mark",i:0});
       }else if(type==="selection"){
-        for(let start=0;start<n;start++){let min=start;for(let j=start+1;j<n;j++){out.push({type:"compare",i:min,j,context:"找出這一回合最小的數"});if(a[j]<a[min])min=j}if(min!==start){out.push({type:"swap",i:start,j:min});[a[start],a[min]]=[a[min],a[start]]}out.push({type:"mark",i:start})}
+        // 選擇排序每回合只做兩件事：找出未排序區最小值、放到未排序區最左側。
+        for(let start=0;start<n-1;start++){
+          let min=start;
+          for(let j=start+1;j<n;j++){if(a[j]<a[min])min=j}
+          out.push({type:"findMin",i:min,start,context:"從未排序好的數字中找到最小值"});
+          out.push({type:"placeMin",i:start,j:min,context:"把最小值放到未排序區最左邊，並標示為已排序"});
+          [a[start],a[min]]=[a[min],a[start]];
+        }
+        out.push({type:"mark",i:n-1});
       }else{
         out.push({type:"mark",i:0});
         for(let i=1;i<n;i++){let j=i;while(j>0){out.push({type:"compare",i:j-1,j,context:"把目前的卡插入左側已排序區"});if(a[j]<a[j-1]){out.push({type:"swap",i:j-1,j});[a[j-1],a[j]]=[a[j],a[j-1]];j--}else break}out.push({type:"mark",i:i})}
@@ -232,13 +239,13 @@
     }
     function render(){
       let a=running?actions[pos]:null;
-      $("cards").innerHTML=values.map((v,i)=>`<div class="jersey-slot"><span class="position-label canva-tag">位置[${i+1}]</span><div class="number-card canva-card ${sorted.has(i)?"sorted":a&&a.i===i||a&&a.j===i?(a.type==="swap"?"swapping":a.type==="compare"?"comparing":""):""}" role="img" aria-label="位置 ${i+1}，卡通球員球衣背號 ${v}">${player(v,i)}</div></div>`).join("");
+      $("cards").innerHTML=values.map((v,i)=>{const active=a&&(a.type==="findMin"?a.i===i:a.type==="placeMin"?(a.i===i||a.j===i):a.i===i||a.j===i);const state=sorted.has(i)?"sorted":active?(a.type==="placeMin"?"swapping":"comparing"):"";return `<div class="jersey-slot"><span class="position-label canva-tag">位置[${i+1}]</span><div class="number-card canva-card ${state}" role="img" aria-label="位置 ${i+1}，卡通球員球衣背號 ${v}">${player(v,i)}</div></div>`}).join("");
       const done=running&&pos>=actions.length;
       $("game-title").textContent=done?"🎉 排序完成！":running?names[method]+"挑戰中":"準備好開始了嗎？";
       $("game-subtitle").textContent=done?"所有數字已經由小到大排好！":running?"仔細觀察卡牌，預測每次比較的結果。":"選一種排序法，開始你的第一場挑戰。";
       $("step-count").textContent=running?done?"挑戰完成":`第 ${pos+1} / ${actions.length} 步`:"第 0 步";
-      $("step-title").textContent=done?"做得好！你完成了這次排序。":!running?"先選擇排序法，然後按下開始！":a.type==="compare"?`哪張卡比較小？ ${values[a.i]} 還是 ${values[a.j]}？`:a.type==="swap"?`交換 ${values[a.i]} 和 ${values[a.j]}`:`第 ${a.i+1} 個位置已排好`;
-      $("step-desc").textContent=done?`你答對了 ${correct} 題，作答正確率 ${attempts?Math.round(correct/attempts*100)+"%":"—"}。換一組數字再試試吧！`:!running?"你會看到數字卡牌如何一步一步排成由小到大的順序。":a.type==="compare"?`${a.context}。先選出較小的數，答對後才能繼續。`:a.type==="swap"?"左邊的數比較大，按「下一步」讓兩張卡交換位置。":"按「下一步」把這個位置標成綠色。";
+      $("step-title").textContent=done?"做得好！你完成了這次排序。":!running?"先選擇排序法，然後按下開始！":a.type==="findMin"?`步驟一：找最小值（${values[a.i]}）`:a.type==="placeMin"?`步驟二：把 ${values[a.j]} 丟到未排序區最左邊` :a.type==="compare"?`哪張卡比較小？ ${values[a.i]} 還是 ${values[a.j]}？`:a.type==="swap"?`交換 ${values[a.i]} 和 ${values[a.j]}`:`第 ${a.i+1} 個位置已排好`;
+      $("step-desc").textContent=done?`你答對了 ${correct} 題，作答正確率 ${attempts?Math.round(correct/attempts*100)+"%":"—"}。換一組數字再試試吧！`:!running?"你會看到數字卡牌如何一步一步排成由小到大的順序。":a.type==="findMin"?`已從未排序好的數字中找到最小值 ${values[a.i]}。按「下一步」進行第二個步驟。`:a.type==="placeMin"?`將最小值 ${values[a.j]} 放到未排序區最左邊的位置（第 ${a.i+1} 格），並標示成已排序。`:a.type==="compare"?`${a.context}。先選出較小的數，答對後才能繼續。`:a.type==="swap"?"左邊的數比較大，按「下一步」讓兩張卡交換位置。":"按「下一步」把這個位置標成綠色。";
       $("feedback").textContent=message;$("feedback").classList.toggle("error",error);
       $("answer-row").hidden=!a||a.type!=="compare"||!!timer;
       $("next-btn").disabled=!a||a.type==="compare"||!!timer;
@@ -251,8 +258,8 @@
       $("correct-text").textContent=correct+" 題";$("accuracy-text").textContent=attempts?Math.round(correct/attempts*100)+"%":"—";
       lucide.createIcons();
     }
-    function start(){stopDemo();values=shuffle();actions=makeActions(values,method);pos=0;sorted=new Set();correct=0;attempts=0;running=true;message="先看黃色卡牌，選出比較小的數！";error=false;render()}
-    function advance(){if(!running||pos>=actions.length)return;let a=actions[pos];if(a.type==="swap")[values[a.i],values[a.j]]=[values[a.j],values[a.i]];if(a.type==="mark")sorted.add(a.i);pos++;message="";error=false;render()}
+    function start(){stopDemo();values=shuffle();actions=makeActions(values,method);pos=0;sorted=new Set();correct=0;attempts=0;running=true;message=method==="selection"?"每回合只做兩個步驟：找最小值，再丟到左邊！":"先看黃色卡牌，選出比較小的數！";error=false;render()}
+    function advance(){if(!running||pos>=actions.length)return;let a=actions[pos];if(a.type==="swap"||a.type==="placeMin")[values[a.i],values[a.j]]=[values[a.j],values[a.i]];if(a.type==="placeMin")sorted.add(a.i);if(a.type==="mark")sorted.add(a.i);pos++;message="";error=false;render()}
     function answer(side){let a=actions[pos];if(!a||a.type!=="compare")return;attempts++;if((values[a.i]<values[a.j]?"left":"right")===side){correct++;pos++;message="答對了！繼續觀察下一步。";error=false}else{message="再看一次數字大小，試試另一個答案！";error=true}render()}
     document.querySelectorAll(".method").forEach(btn=>btn.addEventListener("click",()=>{stopDemo();method=btn.dataset.method;document.querySelectorAll(".method").forEach(b=>{b.classList.toggle("active",b===btn);b.setAttribute("aria-pressed",b===btn?"true":"false")});$("rule-text").textContent=rules[method];running=false;values=[8,3,6,1,9,4];sorted=new Set();correct=attempts=pos=0;message="";render()}));
     $("start-btn").addEventListener("click",start);
